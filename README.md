@@ -97,7 +97,3 @@ repositories within their licences. Do not probe other people's servers beyond a
 normal TLS handshake without a signed scope.
 
 
-## Roadmap
-
-- Move detection patterns into a rules file
-- Check for hybrid key exchange (X25519MLKEM768) in TLS
