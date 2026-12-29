@@ -1,5 +1,10 @@
 # pqc_scanner
 
+
+[![tests](https://github.com/Opeyemi01-del/pqc_scanner/actions/workflows/tests.yml/badge.svg)](https://github.com/Opeyemi01-del/pqc_scanner/actions/workflows/tests.yml)
+
+
+
 A small crypto inventory tool. It finds cryptography that a large quantum computer
 could break (RSA, elliptic curves, Diffie-Hellman) so you know what to migrate to
 post-quantum algorithms. It also flags algorithms that are already weak today.
@@ -93,5 +98,4 @@ normal TLS handshake without a signed scope.
 ## Roadmap
 
 - Move detection patterns into a rules file
-- Run it as a GitHub Action
 - Check for hybrid key exchange (X25519MLKEM768) in TLS
