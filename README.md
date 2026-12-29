@@ -16,7 +16,7 @@ check by hand, not as a security audit.
 
 ## Install
 
-Needs Python 3.9 or newer (tested on 3.14).
+Needs Python 3.11 or newer (tested on 3.11 and 3.14).
 
 ```bash
 python -m venv .venv
