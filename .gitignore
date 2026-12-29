@@ -3,3 +3,5 @@ __pycache__/
 .venv/
 report.json
 cbom.json
+*.egg-info/
+build/

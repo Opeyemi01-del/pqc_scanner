@@ -19,12 +19,17 @@ check by hand, not as a security audit.
 Needs Python 3.9 or newer (tested on 3.14).
 
 ```bash
-pip install cryptography
+python -m venv .venv
+.venv\Scripts\Activate.ps1     # Windows
+source .venv/bin/activate      # macOS or Linux
+python -m pip install -e .
 ```
+
 
 ## Use
 
-Run these from inside this folder.
+After installing, you can type `pqc-scan` in place of `python pqc_scanner.py`.
+The examples below run from inside this folder.
 
 ```bash
 # Scan a folder
@@ -84,9 +89,9 @@ Scan only code you own, code you have written permission to scan, or public
 repositories within their licences. Do not probe other people's servers beyond a
 normal TLS handshake without a signed scope.
 
+
 ## Roadmap
 
 - Move detection patterns into a rules file
-- Package it as a `pqc-scan` command
 - Run it as a GitHub Action
 - Check for hybrid key exchange (X25519MLKEM768) in TLS
