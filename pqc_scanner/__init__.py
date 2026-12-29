@@ -31,6 +31,7 @@ import sys
 import json
 import argparse
 import re
+import tomllib
 import socket
 import ssl
 from collections import Counter
@@ -41,51 +42,30 @@ from cryptography.hazmat.primitives.asymmetric import dsa, ec, ed448, ed25519, r
 from cryptography.hazmat.primitives import serialization
 # ---------------------------------------------------------------- code scan
 
-# Broken by Shor's algorithm on a large quantum computer -> must migrate to PQC
+# Detection rules live in rules.toml, next to this file
+RULES = tomllib.loads(
+    Path(__file__).with_name("rules.toml").read_text(encoding="utf-8")
+)
+
 QUANTUM_VULNERABLE = {
-    "RSA": r"\bRSA\b|rsa\.generate_private_key|RSA_generate_key|getInstance\(\"RSA",
-    "ECDSA/ECDH": r"\bECDSA\b|\bECDH\b|\bsecp256r1\b|\bsecp256k1\b|\becrecover\b|\bsecp384r1\b|ec\.generate_private_key",
-    "DSA": r"\bDSA\b|dsa\.generate_private_key",
-    "Diffie-Hellman": r"\bDiffie.?Hellman\b|\bDHE?\b_|dh\.generate_parameters",
-    "Ed25519/X25519": r"\bEd25519\b|\bX25519\b|\bEd448\b|\bX448\b",
+    name: rule["pattern"]
+    for name, rule in RULES.items()
+    if rule["category"] == "quantum-vulnerable"
 }
-
-# Weak classically (not a quantum issue, but worth flagging in any inventory)
 CLASSICALLY_WEAK = {
-    "MD5": r"\bmd5\b|hashlib\.md5",
-    "SHA-1": r"\bsha-?1\b|hashlib\.sha1",
-    "DES/3DES": r"\b3?DES\b|DES_ede",
-    "RC4": r"\bRC4\b|ARC4",
+    name: rule["pattern"]
+    for name, rule in RULES.items()
+    if rule["category"] == "classically-weak"
 }
 
-SEVERITY = {
-    # Quantum-vulnerable (from QUANTUM_VULNERABLE)
-    "RSA": 3,
-    "ECDSA/ECDH": 3,
-    "DSA": 3,
-    "Diffie-Hellman": 3,
-    "Ed25519/X25519": 3,
-    # Classically weak (from CLASSICALLY_WEAK)
-    "MD5": 2,
-    "SHA-1": 2,
-    "DES/3DES": 4,
-    "RC4": 4,
-    "Small key": 4,
-}
-# 4 = broken today, 3 = broken by quantum, 2 = weak.
+# "Small key" is not a text pattern, so it stays in the code
+SEVERITY = {name: rule["severity"] for name, rule in RULES.items()}
+SEVERITY["Small key"] = 4
 
-REMEDIATION = {
-    "RSA": "Replace RSA key exchange with ML-KEM(FIPS 203) and RSA signature with ML-DSA(FIPS 204).",
-    "ECDSA/ECDH": "Replace ECDH with ML-KEM(hybrid X25519 ML-KEM768 while migrating) and ECDSA with ML-DSA.",
-    "DSA": "Replace DSA with ML-DSA(FIPS 204).",
-    "Diffie-Hellman": "Replace Diffie-Hellman with ML-KEM (FIPS 203), using hybrid X25519MLKEM768 while migrating",
-    "Ed25519/X25519": "Replace Ed25519/Ed448 signatures with ML-DSA (FIPS 204) and X25519/X448 key exchange with ML-KEM (FIPS 203), hybrid while migrating.",
-    "MD5": "Replace MD5 with SHA-256 or SHA-3 (use Argon2id for passwords).",
-    "SHA-1": "Replace SHA-1 with SHA-256 or SHA-3 (use Argon2id for passwords).",
-    "DES/3DES": "Replace DES/3DES with AES-256-GCM.",
-    "RC4": "Replace RC4 with AES-256-GCM or ChaCha20-Poly1305.",
-    "Small key": "Use at least 3072-bit keys for now, then migrate to ML-KEM or ML-DSA"
-}
+REMEDIATION = {name: rule["remediation"] for name, rule in RULES.items()}
+REMEDIATION["Small key"] = "Use at least 3072-bit keys for now, then migrate to ML-KEM or ML-DSA"
+
+
 # Hints that the code is already using or preparing for PQC
 PQC_HINTS = r"\bML-?KEM\b|\bML-?DSA\b|\bSLH-?DSA\b|\bKyber\b|\bDilithium\b|\bSPHINCS|\bliboqs\b|\boqs\b"
 

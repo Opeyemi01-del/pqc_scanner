@@ -15,4 +15,7 @@ dependencies = ["cryptography"]
 pqc-scan = "pqc_scanner:main"
 
 [tool.setuptools]
-py-modules = ["pqc_scanner"]
+packages = ["pqc_scanner"]
+
+[tool.setuptools.package-data]
+pqc_scanner = ["rules.toml"]

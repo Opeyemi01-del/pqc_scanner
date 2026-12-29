@@ -33,24 +33,24 @@ python -m pip install -e .
 
 ## Use
 
-After installing, you can type `pqc-scan` in place of `python pqc_scanner.py`.
+After installing, you can type `pqc-scan` in place of `python -m pqc_scanner`.
 The examples below run from inside this folder.
 
 ```bash
 # Scan a folder
-python pqc_scanner.py code test_project
+python -m pqc_scanner code test_project
 
 # Save a JSON report, including remediation advice
-python pqc_scanner.py code test_project --json report.json
+python -m pqc_scanner code test_project --json report.json
 
 # Exit with code 1 if anything quantum-vulnerable is found (for CI)
-python pqc_scanner.py code test_project --fail-on-vulnerable
+python -m pqc_scanner code test_project --fail-on-vulnerable
 
 # Inspect a TLS endpoint
-python pqc_scanner.py tls github.com --port 443
+python -m pqc_scanner tls github.com --port 443
 
 # Export a CycloneDX 1.6 cryptography bill of materials (CBOM)
-python pqc_scanner.py code test_project --cbom cbom.json
+python -m pqc_scanner code test_project --cbom cbom.json
 ```
 
 ## Example output
