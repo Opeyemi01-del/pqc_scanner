@@ -25,7 +25,7 @@ class Finding:
     line_no: int
     snippet: str
 
-
+import subprocess
 import ast
 import sys
 import json
@@ -295,6 +295,22 @@ def describe_public_key(key):
     return type(key).__name__, False
 
 
+def check_hybrid(host, port):
+    """True or False if the server accepts or refuses X25519MLKEM768, None if unknown."""
+    command = ["openssl", "s_client", "-connect", f"{host}:{port}",
+               "-servername", host, "-tls1_3", "-groups", "X25519MLKEM768"]
+    try:
+        result = subprocess.run(command, input="", capture_output=True, text=True,
+                                errors="ignore", timeout=15)
+    except (OSError, subprocess.TimeoutExpired):
+        return None  # openssl is missing, or the server did not answer
+    if "group: X25519MLKEM768" in result.stdout:
+        return True
+    if "alert" in result.stderr:
+        return False  # the server rejected the handshake
+    return None  # for example, an openssl too old to know this group
+
+
 def scan_tls(host: str, port: int):
     ctx = ssl.create_default_context()
     with socket.create_connection((host, port), timeout=10) as sock:
@@ -322,12 +338,20 @@ def scan_tls(host: str, port: int):
             "Certificate key is quantum-vulnerable (expected today; PQ certificates "
             "are not yet widely deployed)."
         )
-    print(
-        "Python's ssl module cannot show the key-exchange group, so it cannot tell "
-        "you if hybrid X25519+ML-KEM was used.\n"
-        "To check that, try: openssl s_client -connect HOST:443 -groups X25519MLKEM768 "
-        "(needs OpenSSL 3.5+)."
-    )
+        
+    hybrid = check_hybrid(host, port)
+    if hybrid is True:
+        print("Hybrid key exchange: yes, the server accepts X25519MLKEM768.")
+    elif hybrid is False:
+        print(
+            "Hybrid key exchange: no, the server refused X25519MLKEM768. "
+            "Recorded traffic could be decrypted later by a quantum computer."
+        )
+    else:
+        print(
+            "Hybrid key exchange: could not check. This needs the openssl "
+            "command, version 3.5 or newer, on your PATH."
+        )
 
 
 # --------------------------------------------------------------------- main

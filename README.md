@@ -17,7 +17,8 @@ check by hand, not as a security audit.
 - **Source code.** Python files are read with `ast`, so comments and imports are not
   reported. Other languages, including Solidity, are matched line by line with patterns.
 - **Key and certificate files** (`.pem`, `.crt`, `.cer`, `.key`).
-- **TLS endpoints.** Protocol version, cipher suite and certificate key.
+- **TLS endpoints.** Protocol version, cipher suite, certificate key, and whether the
+  server accepts hybrid X25519MLKEM768 key exchange (needs `openssl` 3.5 or newer).
 
 ## Install
 
@@ -74,6 +75,7 @@ or DSA keys under 2048 bits), 3 for quantum-vulnerable, 2 for weak.
 
 ## Limitations
 
+- The hybrid check tests X25519MLKEM768 only, not other post-quantum groups.
 - In Python files only a fixed list of calls is detected. For example,
   `from hashlib import md5` followed by `md5(data)` is missed.
 - Pattern matching in other languages can report false positives.

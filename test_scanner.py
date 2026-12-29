@@ -1,4 +1,5 @@
 import re
+import subprocess
 import json
 import pytest
 import ast
@@ -12,6 +13,7 @@ from pqc_scanner import (
     describe_pem,
     Finding,
     to_cbom,
+    check_hybrid,
     scan_code,
 )
 
@@ -129,3 +131,26 @@ def test_key_size_variable_is_none():
 def test_small_rsa_key_is_flagged():
     source = "rsa.generate_private_key(key_size=1024)"
     assert (1, "Small key") in find_python_calls(source)
+    
+@pytest.mark.parametrize(
+    "stdout, stderr, expected",
+    [
+        ("Negotiated TLS1.3 group: X25519MLKEM768", "", True),
+        ("Negotiated TLS1.3 group: <NULL>", "SSL alert number 40", False),
+        ("", "unknown option", None),
+    ],
+)
+def test_check_hybrid(monkeypatch, stdout, stderr, expected):
+    def fake_run(command, **kwargs):
+        return subprocess.CompletedProcess(command, 0, stdout, stderr)
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    assert check_hybrid("example.com", 443) is expected
+
+
+def test_check_hybrid_without_openssl(monkeypatch):
+    def fake_run(command, **kwargs):
+        raise FileNotFoundError
+
+    monkeypatch.setattr(subprocess, "run", fake_run)
+    assert check_hybrid("example.com", 443) is None
