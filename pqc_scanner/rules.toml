@@ -58,5 +58,5 @@ remediation = "Replace RC4 with AES-256-GCM or ChaCha20-Poly1305."
 [BLS]
 category = "quantum-vulnerable"
 severity = 3
-pattern = '\bBLS\b|\bBLS12[-_]?381\w*|\bblst_\w+'
+pattern = '\bBLS\b|\bBLS12[-_]?381\w*|\bblst_(keygen|sk_to_pk|sign|core_verify|aggregate|pairing)\w*'
 remediation = "Plan to replace BLS signatures with a post-quantum scheme; follow Ethereum's post-quantum roadmap."
