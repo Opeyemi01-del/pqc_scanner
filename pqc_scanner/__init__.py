@@ -183,6 +183,8 @@ def to_cbom(findings):
 
 
 def scan_code(root: Path, json_file=None, fail_on_vulnerable=False, cbom_file=None):
+    if not root.is_dir():
+        sys.exit(f"Not a folder: {root}")
     compiled_vuln = {k: re.compile(v, re.I) for k, v in QUANTUM_VULNERABLE.items()}
     compiled_weak = {k: re.compile(v, re.I) for k, v in CLASSICALLY_WEAK.items()}
     pqc = re.compile(PQC_HINTS, re.I)

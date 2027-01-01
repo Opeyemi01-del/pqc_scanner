@@ -155,3 +155,9 @@ def test_check_hybrid_without_openssl(monkeypatch):
 
     monkeypatch.setattr(subprocess, "run", fake_run)
     assert check_hybrid("example.com", 443) is None
+    
+def test_missing_folder_is_an_error(tmp_path):
+    with pytest.raises(SystemExit) as error:
+        scan_code(tmp_path / "no-such-folder")
+
+    assert "Not a folder" in str(error.value.code)
