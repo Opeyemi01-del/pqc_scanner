@@ -104,6 +104,7 @@ def test_dsa_is_flagged():
         ("SHA-1", "hashlib.sha1(data)"),
         ("DES/3DES", 'Cipher.getInstance("DES/ECB/PKCS5Padding")'),
         ("RC4", "cipher = ARC4.new(key)"),
+        ("BLS", "blst_p1_add(&out, &a, &b);"),
     ],
 )
 
